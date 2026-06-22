@@ -1,0 +1,11 @@
+from transformers import pipeline
+summarizer = pipeline("summarization", model="t5-small")
+text = "India is a country in South Asia with a large population."
+print(summarizer(text)[0]['summary_text'])
+from transformers import pipeline
+summarizer = pipeline("summarization", model="t5-small")
+"summarization" → tells AI what task to do (shorten text)
+"t5-small" → the AI model used (lightweight and fast)
+text = "India is a country in South Asia with a large population."
+print(summarizer(text)[0]['summary_text'])
+summarizer(text) → sends text to AI

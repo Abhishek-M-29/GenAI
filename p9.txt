@@ -1,0 +1,75 @@
+import wikipediaapi
+import wikipedia
+import requests
+from bs4 import BeautifulSoup
+import re
+def fetch_info(name):
+    try:
+        p = wikipedia.page(name, auto_suggest=True)
+        s = wikipedia.summary(name, sentences=2, auto_suggest=True)
+        soup = BeautifulSoup(requests.get(p.url).text, 'html.parser')
+        rows = soup.select('.infobox tr')
+    except wikipedia.exceptions.DisambiguationError as e:
+        return f"Disambiguation Error: {e.options}"
+    except wikipedia.exceptions.PageError:
+        return f"No page found for '{name}'"
+    for r in rows:
+        header = r.find("th")
+        data = r.find("td")
+        if header and data:
+            key = header.get_text(" ", strip=True).lower()
+            value = data.get_text(" ", strip=True)
+            if any(x in key for x in ["founded", "established", "formation"]):
+                founded = value
+            if any(x in key for x in ["headquarters", "location", "campus"]):
+                headquarters = value
+    if founded == "Not Found":
+        match = re.search(r"(established|founded).*?(\d{4})", p.content.lower())
+        if match:
+            founded = match.group(2)
+    if headquarters == "Not Found":
+        summary_lower = s.lower()
+        match = re.search(r"headquartered in ([a-z, ]+)", summary_lower)
+        if match:
+            headquarters = match.group(1).title()
+        elif re.search(r"located in ([a-z, ]+)", summary_lower):
+            headquarters = re.search(r"located in ([a-z, ]+)", summary_lower).group(1).title()
+        elif re.search(r"in ([a-z, ]+)", summary_lower):
+            headquarters = re.search(r"in ([a-z, ]+)", summary_lower).group(1).title()
+    branches = [c for c in ["New York", "London", "Tokyo", "Bangalore", "Davanagere"]
+                if c.lower() in p.content.lower()]
+    return (
+print(fetch_info(input("Enter institution name: ")))
+Name: acharya institute of technology
+Founded: 1990 [ 3 ]
+Headquarters: Bengaluru , Karnataka , India 13°5′0.19″N 77°29′2.47″E ﻿ / ﻿ 13.0833861°N 77.4840194°E ﻿ / 13.0833861; 77.4840194
+Branches: Bangalore
+Summary: Acharya Institutes  is a group of educational institutions located in Bangalore, India. The institutes were established in 1990 and offer a range of undergraduate and postgraduate programs in various fields.
+import wikipedia
+import requests
+from bs4 import BeautifulSoup
+import re
+re (regex) → extract patterns like year or location from text
+def fetch_info(name):
+p = wikipedia.page(name, auto_suggest=True)
+s = wikipedia.summary(name, sentences=2, auto_suggest=True)
+auto_suggest=True → fixes inputs like “google” automatically
+soup = BeautifulSoup(requests.get(p.url).text, 'html.parser')
+rows = soup.select('.infobox tr')
+except wikipedia.exceptions.DisambiguationError
+except wikipedia.exceptions.PageError
+for r in rows:
+    header = r.find("th")
+    data = r.find("td")
+if any(x in key for x in ["founded", "established", "formation"]):
+    founded = value
+if any(x in key for x in ["headquarters", "location", "campus"]):
+    headquarters = value
+match = re.search(r"(established|founded).*?(\d{4})", p.content.lower())
+match = re.search(r"headquartered in ...")
+match = re.search(r"located in ...")
+match = re.search(r"in ...")
+branches = [c for c in ["New York", "London", "Tokyo", "Bangalore", "Davanagere"]
+            if c.lower() in p.content.lower()]
+return (
+print(fetch_info(input("Enter institution name: ")))
